@@ -22,8 +22,8 @@ categories: [your-category]
 ```
 
 Commit or merge the change to `main`. The repository's existing GitHub Pages
-configuration builds and publishes the site automatically. Posts are listed on
-the home page newest first.
+configuration builds and publishes the site automatically. Posts are listed
+newest first, six per page, with the category overview above the list.
 
 ## Local preview
 

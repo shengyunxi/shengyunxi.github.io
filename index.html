@@ -7,42 +7,83 @@ title: 首页
   <p class="eyebrow">NOTES & IDEAS</p>
   <h1>你好，欢迎来访。</h1>
   <p class="intro-copy">{{ site.description }}</p>
+  <a class="intro-link" href="#posts">开始阅读 <span aria-hidden="true">↓</span></a>
 </section>
+
+{% assign categories = site.posts | map: "categories" | join: "," | split: "," | uniq | sort %}
+{% if categories.size > 0 %}
+  <section class="categories" aria-labelledby="categories-heading">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">EXPLORE BY TOPIC</p>
+        <h2 id="categories-heading">按主题浏览</h2>
+      </div>
+      <span>{{ categories.size }} 个分类</span>
+    </div>
+    <ul class="category-grid">
+      {% for category in categories %}
+        {% assign category_posts = site.posts | where_exp: "post", "post.categories contains category" %}
+        <li class="category-card">
+          <span class="category-name">{{ category }}</span>
+          <span class="category-count">{{ category_posts | size }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endif %}
 
 <section class="posts" id="posts" aria-labelledby="posts-heading">
   <div class="section-heading">
-    <h2 id="posts-heading">文章</h2>
-    <span>{{ site.posts | size }} 篇</span>
+    <div>
+      <p class="eyebrow">THE JOURNAL</p>
+      <h2 id="posts-heading">最近文章</h2>
+    </div>
+    <span>第 {{ paginator.page }} / {{ paginator.total_pages }} 页</span>
   </div>
-  {% assign posts = site.posts | sort: "date" | reverse %}
-  {% for post in posts %}
+  <div class="post-list">
+  {% for post in paginator.posts %}
     <article class="post-card">
       <div class="post-meta">
         <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y年%m月%d日" }}</time>
         {% for category in post.categories %}
-          <a class="category" href="#category-{{ category | slugify }}">{{ category }}</a>
+          <span class="category">{{ category }}</span>
         {% endfor %}
       </div>
       <h3><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3>
       {% if post.excerpt %}
         <p>{{ post.excerpt | strip_html | strip }}</p>
       {% endif %}
+      <a class="read-more" href="{{ post.url | relative_url }}">阅读全文 <span aria-hidden="true">→</span></a>
     </article>
   {% endfor %}
+  </div>
 </section>
 
-{% assign categories = site.posts | map: "categories" | join: "," | split: "," | uniq | sort %}
-{% if categories.size > 0 %}
-  <nav class="categories" aria-label="文章分类">
-    <h2>分类</h2>
-    <ul>
-      {% for category in categories %}
-        <li id="category-{{ category | slugify }}">
-          <span>{{ category }}</span>
-          {% assign category_posts = site.posts | where_exp: "post", "post.categories contains category" %}
-          <span>{{ category_posts | size }}</span>
-        </li>
+{% if paginator.total_pages > 1 %}
+  <nav class="pagination" aria-label="文章分页">
+    {% if paginator.previous_page %}
+      <a class="page-step" href="{{ paginator.previous_page_path | relative_url }}"><span aria-hidden="true">←</span> 上一页</a>
+    {% else %}
+      <span class="page-step is-disabled"><span aria-hidden="true">←</span> 上一页</span>
+    {% endif %}
+    <div class="page-numbers">
+      {% for page_number in (1..paginator.total_pages) %}
+        {% if page_number == paginator.page %}
+          <span class="page-number is-current" aria-current="page">{{ page_number }}</span>
+        {% else %}
+          {% if page_number == 1 %}
+            {% assign page_url = "/" %}
+          {% else %}
+            {% assign page_url = site.paginate_path | replace: ":num", page_number %}
+          {% endif %}
+          <a class="page-number" href="{{ page_url | relative_url }}">{{ page_number }}</a>
+        {% endif %}
       {% endfor %}
-    </ul>
+    </div>
+    {% if paginator.next_page %}
+      <a class="page-step" href="{{ paginator.next_page_path | relative_url }}">下一页 <span aria-hidden="true">→</span></a>
+    {% else %}
+      <span class="page-step is-disabled">下一页 <span aria-hidden="true">→</span></span>
+    {% endif %}
   </nav>
 {% endif %}

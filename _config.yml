@@ -10,6 +10,9 @@ excerpt_separator: "<!--more-->"
 plugins:
   - jekyll-seo-tag
   - jekyll-sitemap
+  - jekyll-paginate
+paginate: 6
+paginate_path: "/page/:num/"
 exclude:
   - Gemfile
   - Gemfile.lock
