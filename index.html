@@ -1,0 +1,48 @@
+---
+layout: default
+title: 首页
+---
+
+<section class="intro">
+  <p class="eyebrow">NOTES & IDEAS</p>
+  <h1>你好，欢迎来访。</h1>
+  <p class="intro-copy">{{ site.description }}</p>
+</section>
+
+<section class="posts" id="posts" aria-labelledby="posts-heading">
+  <div class="section-heading">
+    <h2 id="posts-heading">文章</h2>
+    <span>{{ site.posts | size }} 篇</span>
+  </div>
+  {% assign posts = site.posts | sort: "date" | reverse %}
+  {% for post in posts %}
+    <article class="post-card">
+      <div class="post-meta">
+        <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y年%m月%d日" }}</time>
+        {% for category in post.categories %}
+          <a class="category" href="#category-{{ category | slugify }}">{{ category }}</a>
+        {% endfor %}
+      </div>
+      <h3><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3>
+      {% if post.excerpt %}
+        <p>{{ post.excerpt | strip_html | strip }}</p>
+      {% endif %}
+    </article>
+  {% endfor %}
+</section>
+
+{% assign categories = site.posts | map: "categories" | join: "," | split: "," | uniq | sort %}
+{% if categories.size > 0 %}
+  <nav class="categories" aria-label="文章分类">
+    <h2>分类</h2>
+    <ul>
+      {% for category in categories %}
+        <li id="category-{{ category | slugify }}">
+          <span>{{ category }}</span>
+          {% assign category_posts = site.posts | where_exp: "post", "post.categories contains category" %}
+          <span>{{ category_posts | size }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  </nav>
+{% endif %}

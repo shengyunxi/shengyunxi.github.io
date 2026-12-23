@@ -1,0 +1,17 @@
+title: "Shengyunxi 的博客"
+description: "记录技术、阅读与日常生活中的发现。"
+url: "https://shengyunxi.github.io"
+baseurl: ""
+lang: zh-CN
+timezone: Asia/Shanghai
+markdown: kramdown
+permalink: /:year/:month/:day/:title/
+excerpt_separator: "<!--more-->"
+plugins:
+  - jekyll-seo-tag
+  - jekyll-sitemap
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - README.md
+  - vendor
